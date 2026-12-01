@@ -8,6 +8,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image as PILImage
 
+from users.models import User
+
 from .constants import FORBIDDEN_WORDS
 from .forms import ProductForm
 from .models import Category, Product
@@ -24,6 +26,7 @@ def make_image(name: str = "product.png", image_format: str = "PNG") -> SimpleUp
 
 class CatalogViewsTest(TestCase):
     def setUp(self):
+        self.user = User.objects.create_user(email="user@example.com", password="secret12345")
         self.category = Category.objects.create(name="Тестовая категория")
         self.product = Product.objects.create(
             name="Тестовый товар",
@@ -38,11 +41,13 @@ class CatalogViewsTest(TestCase):
         self.assertContains(response, self.product.name)
 
     def test_product_detail(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse("product_detail", kwargs={"pk": self.product.pk}))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.product.name)
 
     def test_product_add(self):
+        self.client.force_login(self.user)
         response = self.client.post(
             reverse("product_add"),
             {
@@ -56,6 +61,7 @@ class CatalogViewsTest(TestCase):
         self.assertRedirects(response, reverse("product_detail", kwargs={"pk": product.pk}))
 
     def test_product_update(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse("product_edit", kwargs={"pk": self.product.pk}))
         self.assertEqual(response.status_code, 200)
 
@@ -75,6 +81,7 @@ class CatalogViewsTest(TestCase):
         self.assertEqual(str(self.product.price), "999.99")
 
     def test_product_delete(self):
+        self.client.force_login(self.user)
         response = self.client.get(reverse("product_delete", kwargs={"pk": self.product.pk}))
         self.assertEqual(response.status_code, 200)
 
@@ -181,6 +188,7 @@ class ProductImageValidationTest(TestCase):
         self.assertIn("5 МБ", " ".join(form.errors["image"]))
 
     def test_product_is_saved_with_image(self):
+        self.client.force_login(User.objects.create_user(email="img@example.com", password="secret12345"))
         response = self.client.post(
             reverse("product_add"),
             {**self.data, "image": make_image()},
@@ -192,6 +200,7 @@ class ProductImageValidationTest(TestCase):
 
 class ProductForbiddenWordsViewTest(TestCase):
     def setUp(self):
+        self.client.force_login(User.objects.create_user(email="words@example.com", password="secret12345"))
         self.category = Category.objects.create(name="Категория")
         self.data = {
             "name": "Отличный товар",

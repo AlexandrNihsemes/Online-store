@@ -2,10 +2,21 @@
     <h5 class="my-0 me-md-auto font-weight-normal">
         <a class="text-decoration-none text-dark" href="{% url 'home' %}">Skystore</a>
     </h5>
-    <nav class="ms-5">
+    <nav class="ms-5 d-flex flex-wrap align-items-center gap-2">
         <a class="p-2 btn btn-outline-primary" href="{% url 'home' %}">Каталог</a>
         <a class="p-2 btn btn-outline-primary" href="{% url 'blog:blog_list' %}">Блог</a>
         <a class="p-2 btn btn-outline-primary" href="{% url 'contacts' %}">Контакты</a>
-        <a class="p-2 btn btn-outline-primary" href="{% url 'product_add' %}">Добавить товар</a>
+
+        {% if user.is_authenticated %}
+            <a class="p-2 btn btn-outline-primary" href="{% url 'product_add' %}">Добавить товар</a>
+            <a class="p-2 btn btn-outline-secondary" href="{% url 'users:profile' %}">Профиль</a>
+            <form method="post" action="{% url 'users:logout' %}" class="d-inline m-0">
+                {% csrf_token %}
+                <button class="p-2 btn btn-outline-danger" type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a class="p-2 btn btn-outline-secondary" href="{% url 'users:login' %}">Войти</a>
+            <a class="p-2 btn btn-primary" href="{% url 'users:register' %}">Регистрация</a>
+        {% endif %}
     </nav>
 </div>

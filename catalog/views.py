@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
@@ -17,7 +18,7 @@ class HomeView(ListView):
     paginate_by = PRODUCTS_PER_PAGE
 
 
-class ProductDetailView(DetailView):
+class ProductDetailView(LoginRequiredMixin, DetailView):
     """Контроллер страницы товара: получает pk, извлекает объект через ORM."""
 
     model = Product
@@ -25,7 +26,7 @@ class ProductDetailView(DetailView):
     context_object_name = "product"
 
 
-class ProductCreateView(CreateView):
+class ProductCreateView(LoginRequiredMixin, CreateView):
     """Контроллер добавления товара: валидирует форму и сохраняет объект в БД."""
 
     model = Product
@@ -41,7 +42,7 @@ class ProductCreateView(CreateView):
         return reverse("product_detail", kwargs={"pk": self.object.pk})
 
 
-class ProductUpdateView(UpdateView):
+class ProductUpdateView(LoginRequiredMixin, UpdateView):
     """Контроллер редактирования товара: та же форма, что и при создании."""
 
     model = Product
@@ -57,7 +58,7 @@ class ProductUpdateView(UpdateView):
         return reverse("product_detail", kwargs={"pk": self.object.pk})
 
 
-class ProductDeleteView(DeleteView):
+class ProductDeleteView(LoginRequiredMixin, DeleteView):
     """Контроллер удаления товара: подтверждение и возврат в каталог."""
 
     model = Product

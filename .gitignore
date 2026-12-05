@@ -42,3 +42,9 @@ htmlcov/
 # Local tooling
 .pi-workflow/
 .pi-code-*/
+
+# Личные черновики и заметки (к проекту не относятся)
+111.py
+222.py
+main.py
+my_settings

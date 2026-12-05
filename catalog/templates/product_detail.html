@@ -36,10 +36,26 @@
                 <dd class="col-sm-8">{{ product.updated_at|date:"d.m.Y H:i" }}</dd>
             </dl>
 
-            <div class="d-flex flex-wrap gap-2 mt-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
                 <a href="{% url 'home' %}" class="btn btn-outline-primary">Назад в каталог</a>
-                <a href="{% url 'product_edit' product.pk %}" class="btn btn-outline-secondary">Редактировать</a>
-                <a href="{% url 'product_delete' product.pk %}" class="btn btn-outline-danger">Удалить</a>
+
+                {% if product.is_published %}
+                    <span class="badge bg-success">Опубликован</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">На модерации</span>
+                {% endif %}
+
+                {% if product.owner_id == user.id or perms.catalog.can_unpublish_product %}
+                    <a href="{% url 'product_edit' product.pk %}" class="btn btn-outline-secondary">Редактировать</a>
+                    <a href="{% url 'product_delete' product.pk %}" class="btn btn-outline-danger">Удалить</a>
+                {% endif %}
+
+                {% if perms.catalog.can_unpublish_product and product.is_published %}
+                    <form method="post" action="{% url 'product_unpublish' product.pk %}" class="d-inline m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-warning">Отменить публикацию</button>
+                    </form>
+                {% endif %}
             </div>
         </div>
     </div>

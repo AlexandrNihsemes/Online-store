@@ -33,6 +33,8 @@ class CatalogViewsTest(TestCase):
             description="Описание товара",
             category=self.category,
             price="100.00",
+            owner=self.user,
+            is_published=True,
         )
 
     def test_home_page(self):

@@ -15,4 +15,6 @@ urlpatterns = [
     # Редактирование и удаление товара
     path("products/<int:pk>/edit/", views.ProductUpdateView.as_view(), name="product_edit"),
     path("products/<int:pk>/delete/", views.ProductDeleteView.as_view(), name="product_delete"),
+    # Отмена публикации — только для модераторов продуктов
+    path("products/<int:pk>/unpublish/", views.unpublish_product, name="product_unpublish"),
 ]

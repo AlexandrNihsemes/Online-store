@@ -27,6 +27,9 @@
                     <h4 class="my-0 font-weight-normal">
                         <a class="text-decoration-none" href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
                     </h4>
+                    {% if perms.catalog.can_unpublish_product and not product.is_published %}
+                        <span class="badge bg-warning text-dark mt-2">На модерации</span>
+                    {% endif %}
                 </div>
                 <div class="card-body d-flex flex-column">
                     <h1 class="card-title pricing-card-title">{{ product.price }} руб.</h1>
